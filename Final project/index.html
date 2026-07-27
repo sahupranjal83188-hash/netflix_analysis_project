@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflix Analytics | Interactive Web Site</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Chart.js & PapaParse CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-film"></i> Netflix
+        </div>
+        <div class="brand-sub">Analytics</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Navigation</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <button class="nav-btn active" data-tab="tab-overview">
+              <i class="fa-solid fa-house"></i> Overview
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-trends">
+              <i class="fa-solid fa-chart-line"></i> Content Trends
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-country">
+              <i class="fa-solid fa-globe"></i> Country Analysis
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-year">
+              <i class="fa-solid fa-calendar-days"></i> Release Year
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-genre">
+              <i class="fa-solid fa-masks-theater"></i> Genre Trends
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-explorer">
+              <i class="fa-solid fa-magnifying-glass"></i> Data Explorer
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-btn" data-tab="tab-add">
+              <i class="fa-solid fa-plus-circle"></i> Add Entry
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>Made for Vercel Deployment</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-wrapper">
+      
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div class="header-title-group">
+          <h1 id="page-heading">🎬 Overview Dashboard</h1>
+          <p id="page-subheading">Netflix Titles Dataset Analysis</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-badge">
+            <span class="status-dot"></span>
+            <span id="data-count-badge">Loading CSV...</span>
+          </div>
+          <button class="btn btn-outline" id="reload-btn" title="Reload Dataset">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEWPORT -->
+      <main class="content-viewport">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-pane active">
+          <!-- KPI Metrics Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon"><i class="fa-solid fa-clapperboard"></i></div>
+              <div class="kpi-content">
+                <h3>Total Titles</h3>
+                <div class="kpi-value" id="kpi-total">-</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="color: var(--primary-red);"><i class="fa-solid fa-film"></i></div>
+              <div class="kpi-content">
+                <h3>Movies</h3>
+                <div class="kpi-value" id="kpi-movies">-</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="color: var(--secondary-green);"><i class="fa-solid fa-tv"></i></div>
+              <div class="kpi-content">
+                <h3>TV Shows</h3>
+                <div class="kpi-value" id="kpi-shows">-</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="color: #38bdf8;"><i class="fa-solid fa-earth-americas"></i></div>
+              <div class="kpi-content">
+                <h3>Countries</h3>
+                <div class="kpi-value" id="kpi-countries">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Content Split</h2>
+                  <p>Movies vs TV Shows Distribution</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-content-split"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Top 10 Countries</h2>
+                  <p>Countries by title production count</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-top-countries"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview Table -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">
+                <h2>📋 Dataset Preview</h2>
+                <p>Showing top 10 rows from netflix_titles.csv</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table" id="preview-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Director</th>
+                    <th>Country</th>
+                    <th>Year</th>
+                    <th>Rating</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CONTENT TRENDS -->
+        <section id="tab-trends" class="tab-pane">
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Movie Ratings Distribution</h2>
+                  <p>Count of movies per age rating category</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-movie-ratings"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>TV Show Ratings Distribution</h2>
+                  <p>Count of TV shows per age rating category</p>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-tv-ratings"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>🎬 Top Movies Sample</h2>
+                  <p>Titles & Ratings</p>
+                </div>
+              </div>
+              <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                <table class="custom-table" id="movies-sample-table">
+                  <thead><tr><th>Title</th><th>Rating</th><th>Duration</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>📺 Top TV Shows Sample</h2>
+                  <p>Titles & Ratings</p>
+                </div>
+              </div>
+              <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                <table class="custom-table" id="tv-sample-table">
+                  <thead><tr><th>Title</th><th>Rating</th><th>Duration</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: COUNTRY ANALYSIS -->
+        <section id="tab-country" class="tab-pane">
+          <div class="controls-bar">
+            <div class="filter-group">
+              <span class="filter-label">Top N Countries:</span>
+              <div class="range-slider-wrapper">
+                <input type="range" id="country-slider" min="5" max="30" value="15">
+                <span id="country-slider-val" style="font-weight: 700;">15</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-1">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Netflix Content — Top Countries Breakdown</h2>
+                  <p>Movies vs TV Shows by Producing Country</p>
+                </div>
+              </div>
+              <div class="chart-container" style="min-height: 380px;">
+                <canvas id="chart-country-comparison"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">
+                <h2>Country Stats Breakdown Table</h2>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table" id="country-stats-table">
+                <thead>
+                  <tr>
+                    <th>Country</th>
+                    <th>Movies</th>
+                    <th>TV Shows</th>
+                    <th>Total Titles</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: RELEASE YEAR -->
+        <section id="tab-year" class="tab-pane">
+          <div class="controls-bar">
+            <div class="filter-group">
+              <span class="filter-label">Start Year Filter:</span>
+              <input type="range" id="year-slider" min="1950" max="2021" value="2000">
+              <span id="year-slider-val" style="font-weight: 700;">2000 - 2021</span>
+            </div>
+            <button class="btn btn-outline" id="download-year-csv">
+              <i class="fa-solid fa-download"></i> Download Year CSV
+            </button>
+          </div>
+
+          <div class="grid-1">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Content Released Over Time</h2>
+                  <p>Yearly output comparison between Movies and TV Shows</p>
+                </div>
+              </div>
+              <div class="chart-container" style="min-height: 380px;">
+                <canvas id="chart-release-year"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: GENRE TRENDS -->
+        <section id="tab-genre" class="tab-pane">
+          <div class="controls-bar">
+            <div class="filter-group">
+              <span class="filter-label">Top N Genres:</span>
+              <input type="range" id="genre-slider" min="5" max="25" value="10">
+              <span id="genre-slider-val" style="font-weight: 700;">10</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Top Genres Chart</h2>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-genres"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">
+                  <h2>Genre Leaderboard Table</h2>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="custom-table" id="genre-table">
+                  <thead>
+                    <tr><th>Rank</th><th>Genre Name</th><th>Titles Count</th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: DATA EXPLORER -->
+        <section id="tab-explorer" class="tab-pane">
+          <div class="controls-bar">
+            <div class="filter-group" style="flex: 1;">
+              <input type="text" id="explorer-search" placeholder="🔍 Search title, cast, director, description..." style="width: 100%; max-width: 320px;">
+              <select id="explorer-type">
+                <option value="All">All Types</option>
+                <option value="Movie">Movies Only</option>
+                <option value="TV Show">TV Shows Only</option>
+              </select>
+              <select id="explorer-rating">
+                <option value="All">All Ratings</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <button class="btn btn-outline" id="export-filtered-csv">
+                <i class="fa-solid fa-file-export"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="table-responsive">
+              <table class="custom-table" id="explorer-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Director</th>
+                    <th>Country</th>
+                    <th>Release Year</th>
+                    <th>Rating</th>
+                    <th>Duration</th>
+                    <th>Genres</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-wrapper">
+              <div id="pagination-info">Showing 1 - 20 of 0 items</div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-outline" id="prev-page-btn" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+                <button class="btn btn-outline" id="next-page-btn">Next <i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: ADD ENTRY -->
+        <section id="tab-add" class="tab-pane">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">
+                <h2>➕ Add New Title</h2>
+                <p>Add a movie or TV show to the live dataset state</p>
+              </div>
+            </div>
+
+            <form id="add-entry-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="input-show-id">Show ID *</label>
+                  <input type="text" id="input-show-id" placeholder="e.g. s8808" required>
+                </div>
+                <div class="form-group">
+                  <label for="input-title">Title *</label>
+                  <input type="text" id="input-title" placeholder="Movie or Show Title" required>
+                </div>
+                <div class="form-group">
+                  <label for="input-type">Type</label>
+                  <select id="input-type">
+                    <option value="Movie">Movie</option>
+                    <option value="TV Show">TV Show</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="input-director">Director</label>
+                  <input type="text" id="input-director" placeholder="Director Name">
+                </div>
+                <div class="form-group">
+                  <label for="input-cast">Cast</label>
+                  <input type="text" id="input-cast" placeholder="Actor 1, Actor 2">
+                </div>
+                <div class="form-group">
+                  <label for="input-country">Country</label>
+                  <input type="text" id="input-country" placeholder="e.g. India, United States">
+                </div>
+                <div class="form-group">
+                  <label for="input-date-added">Date Added</label>
+                  <input type="text" id="input-date-added" placeholder="September 25, 2021">
+                </div>
+                <div class="form-group">
+                  <label for="input-release-year">Release Year</label>
+                  <input type="number" id="input-release-year" value="2024" min="1900" max="2030">
+                </div>
+                <div class="form-group">
+                  <label for="input-rating">Rating</label>
+                  <select id="input-rating">
+                    <option value="TV-MA">TV-MA</option>
+                    <option value="TV-14">TV-14</option>
+                    <option value="TV-PG">TV-PG</option>
+                    <option value="PG-13">PG-13</option>
+                    <option value="R">R</option>
+                    <option value="PG">PG</option>
+                    <option value="G">G</option>
+                    <option value="TV-Y7">TV-Y7</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="input-duration">Duration</label>
+                  <input type="text" id="input-duration" placeholder="e.g. 90 min or 2 Seasons">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label for="input-listed-in">Genres</label>
+                  <input type="text" id="input-listed-in" placeholder="e.g. Dramas, Comedies, Action">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label for="input-description">Description</label>
+                  <textarea id="input-description" rows="3" placeholder="Plot description..."></textarea>
+                </div>
+              </div>
+
+              <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Add Entry</button>
+                <button type="button" class="btn btn-outline" id="download-updated-csv"><i class="fa-solid fa-download"></i> Download Updated Dataset CSV</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
